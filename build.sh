@@ -18,6 +18,18 @@ cp /tmp/pubspec.yaml pubspec.yaml
 # اسم التطبيق تحت الأيقونة
 sed -i 's/android:label="[^"]*"/android:label="جدول تمارين نوار"/' android/app/src/main/AndroidManifest.xml
 
+# عطّل مهام lint بكل المشروع والمكتبات (بتكرّش داخلياً مع webview_flutter_android)
+mkdir -p ~/.gradle/init.d
+cat > ~/.gradle/init.d/no-lint.gradle << 'GRADLE'
+allprojects {
+    tasks.configureEach { t ->
+        if (t.name.startsWith('lintVital') || t.name.startsWith('lintAnalyze') || t.name.startsWith('lintReport')) {
+            t.enabled = false
+        }
+    }
+}
+GRADLE
+
 flutter pub get
 dart run flutter_launcher_icons
 flutter build apk --release
