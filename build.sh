@@ -2,10 +2,6 @@
 # بيبني workout-plan.apk. بيشتغل على GitHub Actions، وكل الملفات بالمجلد الرئيسي.
 set -euo pipefail
 
-# نفس مفتاح التوقيع بكل بناء، عشان كل تحديث يتثبت فوق القديم بدون ما تمسح التطبيق
-mkdir -p ~/.android
-cp debug.keystore ~/.android/debug.keystore
-
 # رتّب الملفات بالشكل اللي بيحتاجه Flutter
 mkdir -p lib assets
 cp main.dart lib/main.dart
