@@ -1,0 +1,14 @@
+android/
+ios/
+lib/
+assets/
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+.packages
+pubspec.lock
+test/
+workout-plan.apk
+.DS_Store
