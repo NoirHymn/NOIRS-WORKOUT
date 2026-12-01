@@ -2,7 +2,7 @@
 # بيبني workout-plan.apk. بيشتغل على GitHub Actions، وكل الملفات بالمجلد الرئيسي.
 set -euo pipefail
 
-# رتّب الملفات بالشكل اللي بيحتاجه Flutter
+# رتّب الملفات بالشكل اللي بيحتاجه Flutter (بدون ملفات أيقونات خارجية)
 mkdir -p lib assets
 cp main.dart lib/main.dart
 cp index.html icon.png icon_bg.png icon_fg.png assets/
@@ -50,7 +50,6 @@ allprojects {
 GRADLE
 
 flutter pub get
-dart run flutter_launcher_icons
 if ! flutter build apk --release 2>&1 | tee /tmp/build.log; then
   echo "=== سبب الفشل ==="
   grep -nE "What went wrong|requires|Dependency|compileSdk|minSdk|AAR|Execution failed" -A4 /tmp/build.log | head -80
