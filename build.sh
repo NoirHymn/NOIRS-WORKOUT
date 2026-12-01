@@ -18,6 +18,15 @@ cp /tmp/pubspec.yaml pubspec.yaml
 # اسم التطبيق تحت الأيقونة
 sed -i 's/android:label="[^"]*"/android:label="جدول تمارين نوار"/' android/app/src/main/AndroidManifest.xml
 
+# file_picker بدها compileSdk أعلى من قالب Flutter (بتفشل checkReleaseAarMetadata)
+for f in android/app/build.gradle android/app/build.gradle.kts; do
+  if [ -f "$f" ]; then
+    sed -i -E 's/^([[:space:]]*)compileSdk(Version)?[[:space:]]*=?[[:space:]]*.*/\1compileSdk = 36/' "$f"
+    grep -n "compileSdk" "$f" || true
+  fi
+done
+echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+
 # عطّل مهام lint بكل المشروع والمكتبات (بتكرّش داخلياً مع webview_flutter_android)
 mkdir -p ~/.gradle/init.d
 cat > ~/.gradle/init.d/no-lint.gradle << 'GRADLE'
