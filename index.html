@@ -125,9 +125,11 @@ function csv(t){const r=[];let w=[],f='',q=false;for(let i=0;i<t.length;i++){con
 function sum(){const k=Object.keys(hv).sort();return k.length?'تم استيراد '+k.reduce((a,x)=>a+hv[x],0)+' سيت من '+k.length+' يوم تمرين ('+k[0]+' ← '+k[k.length-1]+')':'ما في بيانات مستوردة.'}
 $('#gear').onclick=()=>{$('#ist').textContent=sum();$('#sh').classList.add('on');S.sel();buzz()};
 $('#shx').onclick=()=>$('#sh').classList.remove('on');$('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').classList.remove('on')};
-$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const r=csv(String(rd.result).replace(/^\uFEFF/,'')),h=r[0]||[],ti=h.indexOf('start_time');if(ti<0){$('#ist').textContent='هالملف مش من Hevy (ما لقيت عمود start_time).';return}
+window.onCsv=txt=>{const r=csv(String(txt).replace(/^\uFEFF/,'')),h=r[0]||[],ti=h.indexOf('start_time');if(ti<0){$('#ist').textContent='هالملف مش من Hevy (ما لقيت عمود start_time).';return}
   const o={};r.slice(1).forEach(x=>{const m=(x[ti]||'').match(/(\d+)\s+(\w+)\s+(\d{4})/);if(!m||!MO[m[2]])return;const k=m[3]+'-'+z2(MO[m[2]])+'-'+z2(+m[1]);o[k]=(o[k]||0)+1});
-  hv=o;try{localStorage.setItem('wk-hevy-v1',JSON.stringify(hv))}catch(x){}$('#ist').textContent=sum();S.all();buzz();home()};rd.readAsText(f);e.target.value=''};
+  hv=o;try{localStorage.setItem('wk-hevy-v1',JSON.stringify(hv))}catch(x){}$('#ist').textContent=sum();S.all();buzz();home()};
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>onCsv(rd.result);rd.readAsText(f);e.target.value=''};
+$('label.imp').addEventListener('click',e=>{if(window.Pick){e.preventDefault();Pick.postMessage('1')}});
 $('#ic').onclick=()=>{hv={};try{localStorage.removeItem('wk-hevy-v1')}catch(e){}$('#ist').textContent=sum();S.clr();home()};
 const KC=8,GOAL=400,z2=n=>String(n).padStart(2,'0'),kf=d=>d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());
 let log={};try{log=JSON.parse(localStorage.getItem('wk-log-v1')||'{}')}catch(e){}
