@@ -26,7 +26,7 @@ class WorkoutApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'جدول التمرين',
+      title: "Noir's Fitness",
       debugShowCheckedModeBanner: false,
       home: WorkoutPage(),
     );

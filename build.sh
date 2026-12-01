@@ -16,7 +16,7 @@ cp main.dart lib/main.dart
 cp /tmp/pubspec.yaml pubspec.yaml
 
 # اسم التطبيق تحت الأيقونة
-sed -i 's/android:label="[^"]*"/android:label="جدول تمارين نوار"/' android/app/src/main/AndroidManifest.xml
+sed -i "s/android:label=\"[^\"]*\"/android:label=\"Noir's Fitness\"/" android/app/src/main/AndroidManifest.xml
 
 # file_picker بدها compileSdk أعلى من قالب Flutter (بتفشل checkReleaseAarMetadata)
 for f in android/app/build.gradle android/app/build.gradle.kts; do
