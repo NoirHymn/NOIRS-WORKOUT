@@ -39,9 +39,23 @@ allprojects {
 }
 GRADLE
 
+# فرض compileSdk على كل المكتبات (file_picker نفسها كانت أقدم من اللي بتحتاجه)
+cat > ~/.gradle/init.d/compile-sdk.gradle << 'GRADLE'
+allprojects {
+    afterEvaluate { p ->
+        def a = p.extensions.findByName('android')
+        if (a != null) { a.compileSdkVersion(36) }
+    }
+}
+GRADLE
+
 flutter pub get
 dart run flutter_launcher_icons
-flutter build apk --release
+if ! flutter build apk --release 2>&1 | tee /tmp/build.log; then
+  echo "=== سبب الفشل ==="
+  grep -nE "What went wrong|requires|Dependency|compileSdk|minSdk|AAR|Execution failed" -A4 /tmp/build.log | head -80
+  exit 1
+fi
 
 cp build/app/outputs/flutter-apk/app-release.apk workout-plan.apk
 echo "تم: workout-plan.apk"
