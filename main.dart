@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter/services.dart';
@@ -100,10 +99,6 @@ Future<void> _chain = Future.value();
 
 Future<void> initNotifications() async {
   tzdata.initializeTimeZones();
-  try {
-    tz.setLocalLocation(
-        tz.getLocation(await FlutterTimezone.getLocalTimezone()));
-  } catch (_) {}
   await _np.initialize(const InitializationSettings(
     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
   ));
@@ -143,7 +138,8 @@ Future<void> _apply(String json) async {
       .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>()
       ?.requestNotificationsPermission();
-  final now = tz.TZDateTime.now(tz.local);
+  final now = DateTime.now();
+  tz.TZDateTime abs(DateTime d) => tz.TZDateTime.from(d, tz.UTC);
   int mins(String s) {
     final p = s.split(':');
     return int.parse(p[0]) * 60 + int.parse(p[1]);
@@ -161,11 +157,10 @@ Future<void> _apply(String json) async {
         final m = n == 1
             ? s
             : (i == n - 1 ? e : s + (((e - s) * i / (n - 1)) / 5).round() * 5);
-        final t =
-            tz.TZDateTime(tz.local, now.year, now.month, now.day + d, m ~/ 60, m % 60);
+        final t = DateTime(now.year, now.month, now.day + d, m ~/ 60, m % 60);
         if (t.isBefore(now)) continue;
         await _sched(1000 + d * 100 + i, 'وقت الماي 💧', 'كباية ${i + 1} من $n',
-            t, 'water', 'تذكير الماي');
+            abs(t), 'water', 'تذكير الماي');
       }
     }
   }
@@ -176,10 +171,9 @@ Future<void> _apply(String json) async {
       if (d == 0 && c['trained'] == true) continue;
       final day = DateTime(now.year, now.month, now.day + d);
       if (!days.contains(day.weekday)) continue;
-      final t = tz.TZDateTime(
-          tz.local, day.year, day.month, day.day, tm ~/ 60, tm % 60);
+      final t = DateTime(day.year, day.month, day.day, tm ~/ 60, tm % 60);
       if (t.isBefore(now)) continue;
-      await _sched(5000 + d, 'وقت التمرين 💪', 'جدول اليوم جاهز، يلا نبلّش', t,
+      await _sched(5000 + d, 'وقت التمرين 💪', 'جدول اليوم جاهز، يلا نبلّش', abs(t),
           'workout', 'تذكير التمرين');
     }
   }
