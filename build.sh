@@ -2,7 +2,7 @@
 # بيبني workout-plan.apk. بيشتغل على GitHub Actions، وكل الملفات بالمجلد الرئيسي.
 set -euo pipefail
 
-# رتّب الملفات بالشكل اللي بيحتاجه Flutter (بدون ملفات أيقونات خارجية)
+# رتّب الملفات بالشكل اللي بيحتاجه Flutter
 mkdir -p lib assets
 cp main.dart lib/main.dart
 cp index.html icon.png icon_bg.png icon_fg.png assets/
@@ -49,7 +49,21 @@ allprojects {
 }
 GRADLE
 
+# الإشعارات: desugaring (بتحتاجه flutter_local_notifications) + صلاحيات المانيفست
+cat > ~/.gradle/init.d/desugar.gradle << 'GRADLE'
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.android.compileOptions.coreLibraryDesugaringEnabled = true
+        p.dependencies.add('coreLibraryDesugaring', 'com.android.tools:desugar_jdk_libs:2.1.4')
+    }
+}
+GRADLE
+M=android/app/src/main/AndroidManifest.xml
+sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n    <application#' "$M"
+grep -c "POST_NOTIFICATIONS" "$M"
+
 flutter pub get
+dart run flutter_launcher_icons
 if ! flutter build apk --release 2>&1 | tee /tmp/build.log; then
   echo "=== سبب الفشل ==="
   grep -nE "What went wrong|requires|Dependency|compileSdk|minSdk|AAR|Execution failed" -A4 /tmp/build.log | head -80
